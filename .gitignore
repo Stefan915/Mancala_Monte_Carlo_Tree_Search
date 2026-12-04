@@ -1,0 +1,12 @@
+src/__pycache__/Board.cpython-314.pyc
+src/__pycache__/GameDraw.cpython-314.pyc
+src/__pycache__/GameLogic.cpython-314.pyc
+src/__pycache__/Input.cpython-314.pyc
+src/__pycache__/MonteCarlo.cpython-314.pyc
+src/__pycache__/Player.cpython-314.pyc
+*.xml
+*.iml
+.idea/misc.xml
+.idea/Mancala_Monte_Carlo_Tree_Search.iml
+.idea/Mancala_Monte_Carlo_Tree_Search.iml
+.idea/misc.xml

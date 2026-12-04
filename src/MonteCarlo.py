@@ -26,8 +26,8 @@ class MonteCarloTree:
     def Expand(self, node: MonteCarloNode) -> MonteCarloNode:
         return None
 
-
-class Simulation:  #2
+#2
+class Simulation:
     def Simulate(self, board, currentPlayer: int, policy: str = "random",) -> float:  #2
         # Aplica mutari până la o stare terminala
         # intoarce TerminalReward()

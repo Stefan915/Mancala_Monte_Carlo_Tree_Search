@@ -27,5 +27,5 @@ class Human(Player):
 class Bot(Player):
     def MakeDecision(self):
         print("P2")
-        self.MonteCarlo.Run()
-        return True, 0
+        bestmove = self.MonteCarlo.Run()
+        return True, bestmove
