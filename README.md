@@ -11,11 +11,8 @@ Implementarea jocului Mancala cu posibilitatea de a juca impotriva calculatorulu
   - Grafice interesante formule/progres joc
 ----------------------------------------------------------------------------------------------
 ### Membri:
-- 1:
-  - Simularea Monte Carlo de baza
-- 2:
-  - Functii de fitness diferite, dificultati diferite, etc
-  - Core-ul jocului (simulare backend)
-- 3:
-  - Vizualizare prin arbore Monte Carlo, tuning parametri + grafice si statistice AI
-  - Interfata grafica cu utilizatorul
+| Persoană | Contribuția la MCTS | Responsabilități | Scop |
+|---|---|---|---|
+| **1 - Arbore și selecție** | Structura nodurilor; selecția cu UCT/UCB1; extinderea arborelui prin mutări neexplorate | Vizualizarea arborelui și a statisticilor nodurilor în `MCVisualizer.py` | Dintr-o stare de joc, construiește arborele și selectează/extinde nodul de la care începe simularea |
+| **2 - Simulare și reguli** | Simularea unei partide (*rollout*); politică aleatoare, apoi o variantă euristică; calculul recompensei | Regulile complete în `GameLogic.py`, funcțiile de evaluare în `Fitness.py` și verificarea cazurilor speciale | Poate simula corect o partidă din orice stare și poate întoarce rezultatul |
+| **3 - Retropropagare și integrare** | Retropropagarea rezultatelor; bucla completă MCTS; bugetul de iterații/timp; alegerea mutării finale | Integrarea în `Bot.MakeDecision()`, interfața minimă de joc și experimentele de performanță | Calculatorul folosește MCTS într-o partidă om–calculator, cu dificultate configurabilă |
