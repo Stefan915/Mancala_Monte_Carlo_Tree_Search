@@ -1,5 +1,5 @@
 import arcade
-import GameLogic as GL
+import Board as GL
 import Input as I
 
 BOARD_SIZE_X = 300
@@ -17,13 +17,21 @@ class MyGame(arcade.Window):
 
         self.background_color = arcade.color.DARK_SLATE_BLUE
         self.Board = GL.Board()
+        self.init = True
+
 
         I.mousePressed = False
+
 
     def on_draw(self):
         self.clear()
 
     def on_update(self, delta_time):
+
+        if self.init:
+            self.init = False
+            self.Board.Init()
+
         self.Board.Update()
 
         # Trebuie sa fie mereu la finalul update-ului

@@ -13,15 +13,19 @@ class Player:
 
 
 class Human(Player):
+
     def MakeDecision(self):
+        i = int(input())
+        return True, i
+
         if I.mousePressed:
             print(str(I.mouseX) + " " + str(I.mouseY) + "\n")
-            return True
-        return False
+            return True, i
+        return False, 0
         
 
 class Bot(Player):
     def MakeDecision(self):
         print("P2")
         self.MonteCarlo.Run()
-        return True
+        return True, 0
