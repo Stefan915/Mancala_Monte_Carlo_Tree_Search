@@ -55,27 +55,58 @@ class MonteCarlo:
         self.Tree = MonteCarloTree()
         self.Simulation = Simulation()
         self.Root = None
-        pass
 
 
     def Run(self, iterations: int = 1000, exploration: float = 1.414,) -> int | None:
+        if iterations < 0:
+            raise ValueError("Numarul de iteratii nu poate fi negativ.")
+
+        if exploration < 0:
+            raise ValueError("Factorul de explorare nu poate fi negativ.")
+
+        self.Root = None
+
         if self.Board.GameEnded():
             return None
 
-        self.root = MonteCarloNode(self.Board.Clone())
+        self.Root = MonteCarloNode(self.Board.Clone())
 
+        if not self.Root.Board.GetLegalMoves():
+            return None
+
+        rootPlayerId = self.Root.Board.CurrentPlayerId
+        
         for _ in range(iterations):
-            node = self.Tree.SelectAndExpand(self.root, self.currentPlayer, exploration)
-            reward = self.Simulation.Simulate(node.Board, self.currentPlayer)
+            node = self.Tree.SelectAndExpand(self.Root, rootPlayerId, exploration)
+            if node is None:
+                raise RuntimeError("SelectAndExpand trebuie sa intoarca un nod.")
+            # facem o copie ca sa nu modificam tabla
+            simulationBoard = node.Board.Clone()
+            reward = self.Simulation.Simulate(simulationBoard, rootPlayerId)
+            if reward is None:
+                raise RuntimeError("Simulate trebuie sa intoarca o recompensa numerica.")
             self.Backpropagate(node, reward)
 
-        return self.ChooseBestMove(self.root)
+        return self.ChooseBestMove(self.Root)
 
     def Backpropagate(self, node: MonteCarloNode, reward: float) -> None:
-        # de la node până la radacina: visits += 1, total_reward += reward
-        pass
+        currentNode = node
 
-    def ChooseBestMove(self, root: MonteCarloNode) -> int:  #3
+        while currentNode is not None:
+            currentNode.Visits += 1
+            currentNode.TotalReward += reward
+            currentNode = currentNode.Parent
+
+    def ChooseBestMove(self, root: MonteCarloNode) -> int | None:
         # alege mutarea copilului cu cele mai multe vizite
+        if root.Children:
+            bestChild = max(root.Children, key=lambda child: child.Visits)
+            return bestChild.Move
+
         # daca nu exista copii, alege o mutare legala
-        pass
+        legalMoves = root.Board.GetLegalMoves()
+
+        if not legalMoves:
+            return None
+
+        return legalMoves[0]
