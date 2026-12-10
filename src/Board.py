@@ -12,7 +12,8 @@ class Board:
 
     def __init__(self):
         self.P1 = p.Human(self)
-        self.P2 = p.Human(self)
+        settings = p.DIFFICULTY_SETTINGS["mediu"]       
+        self.P2 = p.Bot(self, iterations=settings["iterations"], exploration=settings["exploration"], policy="random")
         self.CurrentPlayer = self.P1
         self.holes = []
 

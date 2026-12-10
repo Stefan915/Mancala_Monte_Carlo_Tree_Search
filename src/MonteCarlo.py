@@ -57,7 +57,7 @@ class MonteCarlo:
         self.Root = None
 
 
-    def Run(self, iterations: int = 1000, exploration: float = 1.414,) -> int | None:
+    def Run(self, iterations: int = 1000, exploration: float = 1.414, policy: str = "random") -> int | None:
         if iterations < 0:
             raise ValueError("Numarul de iteratii nu poate fi negativ.")
 
@@ -82,7 +82,7 @@ class MonteCarlo:
                 raise RuntimeError("SelectAndExpand trebuie sa intoarca un nod.")
             # facem o copie ca sa nu modificam tabla
             simulationBoard = node.Board.Clone()
-            reward = self.Simulation.Simulate(simulationBoard, rootPlayerId)
+            reward = self.Simulation.Simulate(simulationBoard, rootPlayerId, policy = policy)
             if reward is None:
                 raise RuntimeError("Simulate trebuie sa intoarca o recompensa numerica.")
             self.Backpropagate(node, reward)
