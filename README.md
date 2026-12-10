@@ -16,3 +16,13 @@ Implementarea jocului Mancala cu posibilitatea de a juca impotriva calculatorulu
 | **1 - Arbore și selecție** | Structura nodurilor; selecția cu UCT/UCB1; extinderea arborelui prin mutări neexplorate | Vizualizarea arborelui și a statisticilor nodurilor în `MCVisualizer.py` | Dintr-o stare de joc, construiește arborele și selectează/extinde nodul de la care începe simularea |
 | **2 - Simulare și reguli** | Simularea unei partide (*rollout*); politică aleatoare, apoi o variantă euristică; calculul recompensei | Regulile complete în `GameLogic.py`, funcțiile de evaluare în `Fitness.py` și verificarea cazurilor speciale | Poate simula corect o partidă din orice stare și poate întoarce rezultatul |
 | **3 - Retropropagare și integrare** | Retropropagarea rezultatelor; bucla completă MCTS; bugetul de iterații/timp; alegerea mutării finale | Integrarea în `Bot.MakeDecision()`, interfața minimă de joc și experimentele de performanță | Calculatorul folosește MCTS într-o partidă om–calculator, cu dificultate configurabilă |
+
+| **Persoana 1** | **Persoana 2** | **Persoana 3** |
+|---|---|---|
+| Proiectarea arborelui | Proiectarea stării | Proiectarea fluxului aplicației |
+| Implementarea selecției și extinderii | Implementarea regulilor | Bucla completă MCTS |
+| Statisticile căutării | Simulare și recompensă | Bot și configurarea simulărilor |
+| Experimente și grafice | Suport pentru colegi și experimente | Interfața jocului |
+| Verificarea componentei | Verificarea componentei | Verificarea componentei |
+| Documentație | Documentație | Documentație |
+| Verificarea unui coleg și integrare | Verificarea unui coleg și integrare | Verificarea unui coleg și integrare |
