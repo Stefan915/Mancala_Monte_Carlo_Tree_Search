@@ -1,6 +1,6 @@
 import MonteCarlo as MC
 import Input as I
-
+import random
 DIFFICULTY_SETTINGS = {
     "usor": {"iterations": 200, "exploration": 1.414},
     "mediu": {"iterations": 1000, "exploration": 1.414},
@@ -11,6 +11,7 @@ class Player:
     def __init__(self,board):
         self.MyBoard = board
         self.MonteCarlo = MC.MonteCarlo(self)
+        self.HasAditionalMove = False
         pass
 
     def MakeDecision(self):
@@ -39,6 +40,8 @@ class Bot(Player):
 
 
     def MakeDecision(self):
+
+        return True, random.randint(7,12), 
         bestmove = self.MonteCarlo.Run(iterations=self.Iterations, exploration=self.Exploration, policy=self.Policy)
         
         if bestmove is None:

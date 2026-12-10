@@ -27,14 +27,15 @@ class Board:
 
         # play current player turn
         passTurn, choice = self.CurrentPlayer.MakeDecision()
-        print(passTurn)
         # switch players at turn
         if passTurn:
-            self.CurrentPlayer = (self.P2) if (self.CurrentPlayer == self.P1) else (self.P1)
-            
-            self.playMove(choice)
+            extra_turn = self.playMove(choice)
             print(f"game ended:{self.gameEnded()}")
             self.printBoard()
+            if not extra_turn:
+                print("Passed turn")
+                self.CurrentPlayer = (self.P2) if (self.CurrentPlayer == self.P1) else (self.P1)
+
 
     def Draw(self):
         global BOARD_SIZE_X,BOARD_SIZE_Y
@@ -63,10 +64,24 @@ class Board:
 
     def playMove(self, idx):
         count = self.holes[idx]
-        for i in range(idx+1,idx+count+1):
-            crtIdx = i % HOLES_COUNT
-            self.holes[crtIdx] = self.holes[crtIdx] + 1
-        self.holes[idx] = 0
+        self.holes[idx] = 0  # Golim groapa înainte de distribuire
+        currentHole = idx
+
+        for i in range(count):
+            currentHole = (currentHole + 1) % 14
+            if self.CurrentPlayer == self.P1 and currentHole == 13:
+                currentHole = 0
+            elif self.CurrentPlayer == self.P2 and currentHole == 6:
+                currentHole = 7
+
+            self.holes[currentHole] += 1
+
+        if self.CurrentPlayer == self.P1 and currentHole == 6:
+            return True
+        elif self.CurrentPlayer == self.P2 and currentHole == 13:
+            return True
+        return False
+
 
     def gameEnded(self):
         P2won = True
@@ -93,3 +108,16 @@ class Board:
             return 1, self.holes[HOLES_COUNT_SIDE-1]
         
         return 0
+
+    def simulatePieceMove(self,piece, player):
+        count = self.holes[piece]
+        currentHole = piece
+        for i in range(count):
+            currentHole = (currentHole + 1) % 14
+            if player == self.P1:
+                if(currentHole == 13):
+                    currentHole = 0
+            if player == self.P2:
+                if(currentHole == 6):
+                    currentHole = 7
+        return currentHole
