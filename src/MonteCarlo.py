@@ -2,34 +2,75 @@ import random as rand
 import copy
 import Board as bd
 import Fitness as f
+import math
 
 #1
 class MonteCarloNode:
-    def __init__(self,board, parent: "MonteCarloNode | None" = None, move: int | None = None ):
+    def __init__(self, board, parent= None, move=None ):
         self.Board = board
-        pass
+        self.Parent = parent
+        self.Move = move
+        self.Children = []
+        self.Visits = 0
+        self.TotalReward = 0
+        self.PlayerToMove = 1 if board.CurrentPlayer == board.P1 else 2
+
+        if board.isOver():
+            self.UntriedMoves = []
+        else:
+            self.UntriedMoves = board.GetLegalMoves(board.CurrentPlayer)
 
     def IsFullyExplored(self):
-        return False
+        return len(self.UntriedMoves) == 0
 
     def MeanReward(self):
-        return 0
+        if self.Visits == 0:
+            return 0.0
+        return self.TotalReward / self.Visits
 
 #1
 class MonteCarloTree:
     def SelectAndExpand(self, root: MonteCarloNode, currentPlayer: int, explorationFactor: float) -> MonteCarloNode:
         # coboara prin arbore cu select
         # extinde nodul sau intoarce un nod terminal
-        return None
+        node = root
+
+        while not node.Board.isOver():
+            if not node.IsFullyExplored():
+                return self.Expand(node)
+            node = self.Select(node, currentPlayer, explorationFactor)
+        return node
 
     def Select(self, root: MonteCarloNode, currentPlayer: int, explorationFactor: float) -> MonteCarloNode:
-        return None
+        return max(root.Children, key=lambda child: self.UCT(root, child, currentPlayer, explorationFactor))
 
     def UCT(self, parent: MonteCarloNode, child: MonteCarloNode, currentPlayer: int, explorationFactor: float) -> float:
-        return 0
+        if child.Visits == 0:
+            return float("inf")
+        exploitation = child.MeanReward()
+
+        if parent.PlayerToMove == currentPlayer:
+            exploitation = 1.0 - exploitation
+        exploration = explorationFactor * math.sqrt(math.log(max(1, parent.Visits)) / (child.Visits))
+        return exploitation + exploration
 
     def Expand(self, node: MonteCarloNode) -> MonteCarloNode:
-        return None
+        move = rand.choice(node.UntriedMoves)
+
+        newBoard = copy.deepcopy(node.Board)
+        extraTurn = newBoard.playMove(move)
+
+        if not extraTurn:
+            if newBoard.CurrentPlayer == newBoard.P1:
+                newBoard.CurrentPlayer = newBoard.P2
+            else:
+                newBoard.CurrentPlayer = newBoard.P1
+
+        child = MonteCarloNode(newBoard, node, move)
+
+        node.UntriedMoves.remove(move)
+        node.Children.append(child)
+        return child
 
 #2
 
@@ -63,7 +104,7 @@ class Simulation:
 
 
     def ChooseMove(self,player,board, policy) -> int:  #2
-        if policy is "random":
+        if policy == "random":
             return self.RandomHeuristic(player,board)
         else:
             return None
@@ -112,7 +153,7 @@ class MonteCarlo:
         if not self.Root.Board.GetLegalMoves():
             return None
 
-        rootPlayer= self.Root.Board.CurrentPlayer
+        rootPlayer= self.Root.PlayerToMove
         
         for _ in range(iterations):
             node = self.Tree.SelectAndExpand(self.Root, rootPlayer, exploration)
