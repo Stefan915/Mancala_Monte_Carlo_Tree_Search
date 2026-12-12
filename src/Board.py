@@ -3,17 +3,15 @@ import arcade
 import GameDraw as GD
 import GameLogic as GL
 
+ITERATIONS = 1000
 HOLES_COUNT_SIDE = 7
 HOLES_COUNT = HOLES_COUNT_SIDE * 2
-
-
 
 class Board:
 
     def __init__(self):
         self.P1 = p.Human(self)
-        settings = p.DIFFICULTY_SETTINGS["mediu"]       
-        self.P2 = p.Bot(self, iterations=settings["iterations"], exploration=settings["exploration"], policy="random")
+        self.P2 = p.Bot(self, ITERATIONS, exploration=1.414)
         self.CurrentPlayer = self.P1
         self.holes = []
 
@@ -23,23 +21,31 @@ class Board:
         self.printBoard()
 
     def Update(self):
-        passTurn = False
+        if self.isOver():
+            return
 
         # play current player turn
         passTurn, choice = self.CurrentPlayer.MakeDecision()
         # switch players at turn
-        if passTurn:
+        if passTurn and choice in self.GetLegalMoves(self.CurrentPlayer):
             extra_turn = self.playMove(choice)
             print(f"game ended:{self.gameEnded()}")
             self.printBoard()
-            if not extra_turn:
+
+            if not extra_turn and not self.isOver():
                 print("Passed turn")
                 self.CurrentPlayer = (self.P2) if (self.CurrentPlayer == self.P1) else (self.P1)
 
 
     def Draw(self):
-        global BOARD_SIZE_X,BOARD_SIZE_Y
+        arcade.draw_lrbt_rectangle_filled(60, 940, 130, 370, arcade.color.ORANGE_PEEL)
 
+        fill_color = arcade.color.BUBBLES
+        rim_color = arcade.color.BABY_BLUE
+
+        for x, y, width, height in self.pit_positions.values():
+            arcade.draw_ellipse_filled(x, y, width, height, fill_color)
+            arcade.draw_ellipse_outline(x, y, width, height, rim_color, 3)
 
     def initHoles(self):
         for i in range(HOLES_COUNT):
@@ -54,10 +60,10 @@ class Board:
         print("")
         print(f"{self.holes[HOLES_COUNT-1]} {" "*HOLES_COUNT_SIDE*4} {self.holes[HOLES_COUNT_SIDE-1]}  ")
 
-        print("  ",end = "") 
+        print("  ",end = "")
         for i in range(0,int(HOLES_COUNT/2)-1):
             print(f"{self.holes[i]:>3}",end =" ")
-        
+
         print()
         print("----------------------------------------")
 
@@ -88,7 +94,7 @@ class Board:
         if self.holes[6] > self.holes[13]:
             return 1,self.holes[6]
         return 2,self.holes[13]
-    
+
     def gameEnded(self):
         P2won = True
 
@@ -103,7 +109,7 @@ class Board:
 
 
         P1won = True
-                
+
         for i in range(0,int(HOLES_COUNT/2)-1):
             if self.holes[i] != 0:
                 P1won = False
@@ -112,7 +118,7 @@ class Board:
                 self.holes[6] = self.holes[6] + self.holes[i]
                 self.holes[i] = 0
             return self.getBiggestScore()
-        
+
         return 0,0
     def isOver(self):
         return not any(self.holes[0:6]) or not any(self.holes[7:13])
@@ -128,7 +134,7 @@ class Board:
                     if self.holes[i]>0:
                         availableMoves.append(i)
         return availableMoves
-    
+
     def simulatePieceMove(self,piece, player):
         count = self.holes[piece]
         currentHole = piece

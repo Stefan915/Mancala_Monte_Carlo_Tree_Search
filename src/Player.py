@@ -1,11 +1,6 @@
 import MonteCarlo as MC
 import Input as I
 import random
-DIFFICULTY_SETTINGS = {
-    "usor": {"iterations": 200, "exploration": 1.414},
-    "mediu": {"iterations": 1000, "exploration": 1.414},
-    "greu": {"iterations": 5000, "exploration": 1.414},
-}
 
 class Player:
     def __init__(self,board):
@@ -22,29 +17,30 @@ class Player:
 class Human(Player):
 
     def MakeDecision(self):
-        i = int(input())
-        return True, i
+        if not I.mousePressed:
+            return False, None
 
-        if I.mousePressed:
-            print(str(I.mouseX) + " " + str(I.mouseY) + "\n")
-            return True, i
-        return False, 0
-        
+        for index in self.MyBoard.GetLegalMoves(self):
+            x, y, width, height = self.MyBoard.pit_positions[index]
+            dx = (I.mouseX - x) / (width / 2)
+            dy = (I.mouseY - y) / (height / 2)
+            if dx * dx + dy * dy <= 1:
+                return True, index
+
+        return False, None
+
 
 class Bot(Player):
-    def __init__(self, board, iterations: int = 1000, exploration: float = 1.414, policy: str = "random"):
+    def __init__(self, board, iterations: int = 1000, exploration: float = 1.414):
         super().__init__(board)
         self.Iterations = iterations
         self.Exploration = exploration
-        self.Policy = policy
 
 
     def MakeDecision(self):
 
-        return True, self.MonteCarlo.ChooseBestMove()
-        bestmove = self.MonteCarlo.Run(iterations=self.Iterations, exploration=self.Exploration, policy=self.Policy)
-        
-        if bestmove is None:
+        legal_moves = self.MyBoard.GetLegalMoves(self)
+        if not legal_moves:
             return False, None
-        
-        return True, bestmove
+
+        return True, random.choice(legal_moves)
