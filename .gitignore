@@ -10,3 +10,4 @@ src/__pycache__/Player.cpython-314.pyc
 .idea/Mancala_Monte_Carlo_Tree_Search.iml
 .idea/Mancala_Monte_Carlo_Tree_Search.iml
 .idea/misc.xml
+*.pyc

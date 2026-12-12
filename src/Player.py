@@ -41,7 +41,7 @@ class Bot(Player):
 
     def MakeDecision(self):
 
-        return True, random.randint(7,12), 
+        return True, self.MonteCarlo.ChooseBestMove()
         bestmove = self.MonteCarlo.Run(iterations=self.Iterations, exploration=self.Exploration, policy=self.Policy)
         
         if bestmove is None:

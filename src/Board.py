@@ -51,8 +51,8 @@ class Board:
         for i in range(int(HOLES_COUNT)-2,int(HOLES_COUNT/2)-1,-1):
             print(f"{self.holes[i]:>3}",end =" ")
 
-        print()
-        print(f"{self.holes[HOLES_COUNT-1]}{" "*HOLES_COUNT_SIDE*4}{self.holes[HOLES_COUNT_SIDE-1]}  ")
+        print("")
+        print(f"{self.holes[HOLES_COUNT-1]} {" "*HOLES_COUNT_SIDE*4} {self.holes[HOLES_COUNT_SIDE-1]}  ")
 
         print("  ",end = "") 
         for i in range(0,int(HOLES_COUNT/2)-1):
@@ -82,7 +82,13 @@ class Board:
             return True
         return False
 
-
+    def getBiggestScore(self):
+        if self.holes[6] == self.holes[13]:
+            return 0.5,0
+        if self.holes[6] > self.holes[13]:
+            return 1,self.holes[6]
+        return 2,self.holes[13]
+    
     def gameEnded(self):
         P2won = True
 
@@ -91,9 +97,9 @@ class Board:
                 P2won = False
         if P2won:
             for i in range(0,int(HOLES_COUNT/2)-1):
-                self.holes[HOLES_COUNT_SIDE-1] = self.holes[HOLES_COUNT_SIDE-1] + self.holes[i]
+                self.holes[13] = self.holes[13] + self.holes[i]
                 self.holes[i] = 0
-            return 2, self.holes[HOLES_COUNT-1]
+            return self.getBiggestScore()
 
 
         P1won = True
@@ -103,12 +109,26 @@ class Board:
                 P1won = False
         if P1won:
             for i in range(int(HOLES_COUNT)-2,int(HOLES_COUNT/2)-1,-1):
-                self.holes[HOLES_COUNT_SIDE-1] = self.holes[HOLES_COUNT_SIDE-1] + self.holes[i]
+                self.holes[6] = self.holes[6] + self.holes[i]
                 self.holes[i] = 0
-            return 1, self.holes[HOLES_COUNT_SIDE-1]
+            return self.getBiggestScore()
         
-        return 0
+        return 0,0
+    def isOver(self):
+        return not any(self.holes[0:6]) or not any(self.holes[7:13])
+    def GetLegalMoves(self, player:p.Player):
+        availableMoves = []
 
+        if player == self.P1:
+            for i in range(0,6):
+                if self.holes[i]>0:
+                    availableMoves.append(i)
+        else:
+            for i in range(7,13):
+                    if self.holes[i]>0:
+                        availableMoves.append(i)
+        return availableMoves
+    
     def simulatePieceMove(self,piece, player):
         count = self.holes[piece]
         currentHole = piece

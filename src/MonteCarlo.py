@@ -1,3 +1,8 @@
+import random as rand
+import copy
+import Board as bd
+import Fitness as f
+
 #1
 class MonteCarloNode:
     def __init__(self,board, parent: "MonteCarloNode | None" = None, move: int | None = None ):
@@ -27,31 +32,64 @@ class MonteCarloTree:
         return None
 
 #2
+
 class Simulation:
-    def Simulate(self, board, currentPlayer: int, policy: str = "random",) -> float:  #2
-        # Aplica mutari până la o stare terminala
-        # intoarce TerminalReward()
-        pass
+    def Simulate(self, board:bd.Board, currentPlayer, policy: str = "random",) -> float:  #2
+        auxBoard = copy.deepcopy(board)
+        gameEnded = False
 
-    def ChooseMove(self, board) -> int:  #2
-        # EvaluateMove().
-        pass
+        playerWon = 0
+        playerCheck = 1 if currentPlayer == board.P1 else 2
+        while not gameEnded:
+            # play current player turn
+            choice = self.ChooseMove(auxBoard.CurrentPlayer,auxBoard,policy)
+            # switch players at turn
+            
+            extra_turn = auxBoard.playMove(choice)
+            gameEnded = auxBoard.isOver()
+            print(f"sim ended:{auxBoard.gameEnded()}")
+            auxBoard.printBoard()
+            if not extra_turn:
+                print("Passed simulation turn")
+                auxBoard.CurrentPlayer = (auxBoard.P2) if (auxBoard.CurrentPlayer == auxBoard.P1) else (auxBoard.P1)
+        
+        playerWon, _ = auxBoard.gameEnded()
+        if playerWon == 0.5:
+            return 0.5
+        elif playerCheck == playerWon:
+            return 1
+        else:
+            return 0
 
-    def EvaluateMove(self, board, move: int) -> float:  #2
-        # ceva ce favorizeaza capturile si turele suplimentare
-        pass
 
+    def ChooseMove(self,player,board, policy) -> int:  #2
+        if policy is "random":
+            return self.RandomHeuristic(player,board)
+        else:
+            return None
 
-# Fitness.py
-def TerminalReward(board, currentPlayer: int) -> float:  #2
-    # scor intre 0 si 1, 0 daca e final
-    pass
+    def EvaluateMove(self, board:bd.Board, move: int) -> float:  #2
+        auxBoard = copy.deepcopy(board)
+        player = auxBoard.P1
+        auxBoard.CurrentPlayer = player
+        if move >=7 and move <=12:
+            player = auxBoard.P2
+        auxBoard.playMove(move)
+
+        return f.boardFitness(auxBoard,player)
+
+    def RandomHeuristic(self,player,board:bd.Board):
+
+        availableMoves = board.GetLegalMoves(player)
+
+        return rand.choice(availableMoves)
+
 
 # 3
 class MonteCarlo:
     def __init__(self,player):
         self.currentPlayer = player
-        self.Board = player.MyBoard
+        self.Board = copy.deepcopy(player.MyBoard)
         self.Tree = MonteCarloTree()
         self.Simulation = Simulation()
         self.Root = None
@@ -74,15 +112,15 @@ class MonteCarlo:
         if not self.Root.Board.GetLegalMoves():
             return None
 
-        rootPlayerId = self.Root.Board.CurrentPlayerId
+        rootPlayer= self.Root.Board.CurrentPlayer
         
         for _ in range(iterations):
-            node = self.Tree.SelectAndExpand(self.Root, rootPlayerId, exploration)
+            node = self.Tree.SelectAndExpand(self.Root, rootPlayer, exploration)
             if node is None:
                 raise RuntimeError("SelectAndExpand trebuie sa intoarca un nod.")
             # facem o copie ca sa nu modificam tabla
             simulationBoard = node.Board.Clone()
-            reward = self.Simulation.Simulate(simulationBoard, rootPlayerId, policy = policy)
+            reward = self.Simulation.Simulate(simulationBoard, rootPlayer, policy = policy)
             if reward is None:
                 raise RuntimeError("Simulate trebuie sa intoarca o recompensa numerica.")
             self.Backpropagate(node, reward)
