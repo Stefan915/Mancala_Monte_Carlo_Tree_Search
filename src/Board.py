@@ -1,7 +1,6 @@
 import Player as p
 import arcade
-import GameDraw as GD
-import GameLogic as GL
+import copy
 
 ITERATIONS = 1000
 HOLES_COUNT_SIDE = 7
@@ -24,18 +23,21 @@ class Board:
         if self.isOver():
             return
 
-        # play current player turn
         passTurn, choice = self.CurrentPlayer.MakeDecision()
-        # switch players at turn
         if passTurn and choice in self.GetLegalMoves(self.CurrentPlayer):
-            extra_turn = self.playMove(choice)
-            print(f"game ended:{self.gameEnded()}")
-            self.printBoard()
+            self.ApplyMove(choice)
 
-            if not extra_turn and not self.isOver():
-                print("Passed turn")
-                self.CurrentPlayer = (self.P2) if (self.CurrentPlayer == self.P1) else (self.P1)
+    def Clone(self):
+        board = copy.copy(self)
+        board.holes = self.holes.copy()
+        return board
 
+    def ApplyMove(self, move):
+        extraTurn = self.playMove(move)
+        if self.isOver():
+            self.gameEnded()
+        elif not extraTurn:
+            self.CurrentPlayer = self.P2 if self.CurrentPlayer == self.P1 else self.P1
 
     def Draw(self):
         arcade.draw_lrbt_rectangle_filled(60, 940, 130, 370, arcade.color.ORANGE_PEEL)
@@ -48,8 +50,7 @@ class Board:
             arcade.draw_ellipse_outline(x, y, width, height, rim_color, 3)
 
     def initHoles(self):
-        for i in range(HOLES_COUNT):
-            self.holes.append(i)
+        self.holes = [4] * 6 + [0] + [4] * 6 + [0]
 
     def printBoard(self):
         print("----------------------------------------")
@@ -70,7 +71,7 @@ class Board:
 
     def playMove(self, idx):
         count = self.holes[idx]
-        self.holes[idx] = 0  # Golim groapa înainte de distribuire
+        self.holes[idx] = 0
         currentHole = idx
 
         for i in range(count):
@@ -82,11 +83,15 @@ class Board:
 
             self.holes[currentHole] += 1
 
-        if self.CurrentPlayer == self.P1 and currentHole == 6:
-            return True
-        elif self.CurrentPlayer == self.P2 and currentHole == 13:
-            return True
-        return False
+        store = 6 if self.CurrentPlayer == self.P1 else 13
+        if store - 6 <= currentHole < store and self.holes[currentHole] == 1:
+            opposite = 12 - currentHole
+            if self.holes[opposite] > 0:
+                self.holes[store] += self.holes[opposite] + 1
+                self.holes[currentHole] = 0
+                self.holes[opposite] = 0
+
+        return currentHole == store
 
     def getBiggestScore(self):
         if self.holes[6] == self.holes[13]:
@@ -96,33 +101,19 @@ class Board:
         return 2,self.holes[13]
 
     def gameEnded(self):
-        P2won = True
+        if not self.isOver():
+            return 0, 0
 
-        for i in range(int(HOLES_COUNT)-2,int(HOLES_COUNT/2)-1,-1):
-            if self.holes[i] != 0:
-                P2won = False
-        if P2won:
-            for i in range(0,int(HOLES_COUNT/2)-1):
-                self.holes[13] = self.holes[13] + self.holes[i]
-                self.holes[i] = 0
-            return self.getBiggestScore()
+        for i in range(6):
+            self.holes[6] += self.holes[i]
+            self.holes[13] += self.holes[i + 7]
+            self.holes[i] = 0
+            self.holes[i + 7] = 0
+        return self.getBiggestScore()
 
-
-        P1won = True
-
-        for i in range(0,int(HOLES_COUNT/2)-1):
-            if self.holes[i] != 0:
-                P1won = False
-        if P1won:
-            for i in range(int(HOLES_COUNT)-2,int(HOLES_COUNT/2)-1,-1):
-                self.holes[6] = self.holes[6] + self.holes[i]
-                self.holes[i] = 0
-            return self.getBiggestScore()
-
-        return 0,0
     def isOver(self):
         return not any(self.holes[0:6]) or not any(self.holes[7:13])
-    def GetLegalMoves(self, player:p.Player):
+    def GetLegalMoves(self, player):
         availableMoves = []
 
         if player == self.P1:

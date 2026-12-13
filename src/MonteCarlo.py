@@ -67,29 +67,16 @@ class MonteCarloTree:
 #2
 
 class Simulation:
-    def Simulate(self, board:bd.Board, currentPlayer, policy: str = "random",) -> float:  #2
-        auxBoard = copy.deepcopy(board)
-        gameEnded = False
+    def Simulate(self, board, currentPlayer, policy: str = "random",) -> float:  #2
+        auxBoard = board.Clone()
+        while not auxBoard.isOver():
+            choice = self.ChooseMove(auxBoard.CurrentPlayer, auxBoard, policy)
+            auxBoard.ApplyMove(choice)
 
-        playerWon = 0
-        playerCheck = 1 if currentPlayer == board.P1 else 2
-        while not gameEnded:
-            # play current player turn
-            choice = self.ChooseMove(auxBoard.CurrentPlayer,auxBoard,policy)
-            # switch players at turn
-            
-            extra_turn = auxBoard.playMove(choice)
-            gameEnded = auxBoard.isOver()
-            print(f"sim ended:{auxBoard.gameEnded()}")
-            auxBoard.printBoard()
-            if not extra_turn:
-                print("Passed simulation turn")
-                auxBoard.CurrentPlayer = (auxBoard.P2) if (auxBoard.CurrentPlayer == auxBoard.P1) else (auxBoard.P1)
-        
         playerWon, _ = auxBoard.gameEnded()
         if playerWon == 0.5:
             return 0.5
-        elif playerCheck == playerWon:
+        elif currentPlayer == playerWon:
             return 1
         else:
             return 0
@@ -98,20 +85,14 @@ class Simulation:
     def ChooseMove(self,player,board, policy) -> int:  #2
         if policy == "random":
             return self.RandomHeuristic(player,board)
-        else:
-            return None
+        return max(board.GetLegalMoves(player), key=lambda move: self.EvaluateMove(board, move))
 
-    def EvaluateMove(self, board:bd.Board, move: int) -> float:  #2
-        auxBoard = copy.deepcopy(board)
-        player = auxBoard.P1
-        auxBoard.CurrentPlayer = player
-        if move >=7 and move <=12:
-            player = auxBoard.P2
-        auxBoard.playMove(move)
+    def EvaluateMove(self, board, move: int) -> float:
+        auxBoard = board.Clone()
+        auxBoard.ApplyMove(move)
+        return f.boardFitness(auxBoard, board.CurrentPlayer)
 
-        return f.boardFitness(auxBoard,player)
-
-    def RandomHeuristic(self,player,board:bd.Board):
+    def RandomHeuristic(self,player,board):
 
         availableMoves = board.GetLegalMoves(player)
 
