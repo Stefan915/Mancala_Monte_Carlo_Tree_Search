@@ -101,9 +101,9 @@ class Simulation:
 
 # 3
 class MonteCarlo:
-    def __init__(self,player):
+    def _init_(self,player):
         self.currentPlayer = player
-        self.Board = copy.deepcopy(player.MyBoard)
+        self.Board = player.MyBoard
         self.Tree = MonteCarloTree()
         self.Simulation = Simulation()
         self.Root = None
@@ -118,13 +118,10 @@ class MonteCarlo:
 
         self.Root = None
 
-        if self.Board.GameEnded():
+        if self.Board.isOver():
             return None
 
         self.Root = MonteCarloNode(self.Board.Clone())
-
-        if not self.Root.Board.GetLegalMoves():
-            return None
 
         rootPlayer= self.Root.PlayerToMove
         
@@ -132,9 +129,7 @@ class MonteCarlo:
             node = self.Tree.SelectAndExpand(self.Root, rootPlayer, exploration)
             if node is None:
                 raise RuntimeError("SelectAndExpand trebuie sa intoarca un nod.")
-            # facem o copie ca sa nu modificam tabla
-            simulationBoard = node.Board.Clone()
-            reward = self.Simulation.Simulate(simulationBoard, rootPlayer, policy = policy)
+            reward = self.Simulation.Simulate(node.Board, rootPlayer, policy)
             if reward is None:
                 raise RuntimeError("Simulate trebuie sa intoarca o recompensa numerica.")
             self.Backpropagate(node, reward)
@@ -156,7 +151,7 @@ class MonteCarlo:
             return bestChild.Move
 
         # daca nu exista copii, alege o mutare legala
-        legalMoves = root.Board.GetLegalMoves()
+        legalMoves = root.Board.GetLegalMoves(root.Board.CurrentPlayer)
 
         if not legalMoves:
             return None

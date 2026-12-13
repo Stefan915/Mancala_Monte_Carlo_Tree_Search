@@ -1,6 +1,5 @@
 import MonteCarlo as MC
 import Input as I
-import random
 
 class Player:
     def __init__(self,board):
@@ -39,8 +38,5 @@ class Bot(Player):
 
     def MakeDecision(self):
 
-        legal_moves = self.MyBoard.GetLegalMoves(self)
-        if not legal_moves:
-            return False, None
-
-        return True, random.choice(legal_moves)
+        move = self.MonteCarlo.Run(self.Iterations, self.Exploration)
+        return move is not None, move
