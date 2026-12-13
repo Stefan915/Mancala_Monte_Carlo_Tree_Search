@@ -1,6 +1,4 @@
 import random as rand
-import copy
-import Board as bd
 import Fitness as f
 import math
 
@@ -49,7 +47,7 @@ class MonteCarloTree:
             return float("inf")
         exploitation = child.MeanReward()
 
-        if parent.PlayerToMove == currentPlayer:
+        if parent.PlayerToMove != currentPlayer:
             exploitation = 1.0 - exploitation
         exploration = explorationFactor * math.sqrt(math.log(max(1, parent.Visits)) / (child.Visits))
         return exploitation + exploration
@@ -57,14 +55,8 @@ class MonteCarloTree:
     def Expand(self, node: MonteCarloNode) -> MonteCarloNode:
         move = rand.choice(node.UntriedMoves)
 
-        newBoard = copy.deepcopy(node.Board)
-        extraTurn = newBoard.playMove(move)
-
-        if not extraTurn:
-            if newBoard.CurrentPlayer == newBoard.P1:
-                newBoard.CurrentPlayer = newBoard.P2
-            else:
-                newBoard.CurrentPlayer = newBoard.P1
+        newBoard = node.Board.Clone()
+        newBoard.ApplyMove(move)
 
         child = MonteCarloNode(newBoard, node, move)
 
