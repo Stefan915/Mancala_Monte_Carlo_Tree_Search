@@ -23,6 +23,7 @@ class MyGame(arcade.Window):
         self.node = None
         self.values = ["50", "100", "10"]
         self.field = None
+        self.human_bot_input = None
         self.running = False
         self.results = [0, 0, 0]
         self.match = None
@@ -62,6 +63,10 @@ class MyGame(arcade.Window):
             self.DrawMatch()
             return
 
+        editing = self.human_bot_input is not None
+        value = self.human_bot_input if editing else self.Board.P2.Iterations
+
+        Button(f"Iteratii: {value}", 660, 465, editing)
         Button("Joc nou", 900, 465)
         self.Board.Draw()
 
@@ -137,6 +142,10 @@ class MyGame(arcade.Window):
             return
 
         self.field = None
+        self.human_bot_input = None
+        if self.tab == 0 and abs(x - 660) <= 75 and abs(y - 465) <= 20:
+            self.human_bot_input = ""
+            return
         if abs(y - 465) <= 20:
             for i in range(3):
                 if abs(x - 100 - i * 165) <= 75:
@@ -177,6 +186,15 @@ class MyGame(arcade.Window):
                     self.running = True
 
     def on_key_press(self, key, modifiers):
+        if self.human_bot_input is not None:
+            if key == arcade.key.BACKSPACE:
+                self.human_bot_input = self.human_bot_input[:-1]
+            elif key == arcade.key.ENTER and self.human_bot_input:
+                iterations = int(self.human_bot_input)
+                if 1 <= iterations <= 5000:
+                    self.Board.P2.Iterations = iterations
+                    self.human_bot_input = None
+            return
         if self.field is None:
             return
         if key == arcade.key.BACKSPACE:
@@ -184,6 +202,11 @@ class MyGame(arcade.Window):
             self.results = [0, 0, 0]
 
     def on_text(self, text):
+        if self.human_bot_input is not None:
+            if len(text) == 1 and text in "0123456789":
+                if len(self.human_bot_input) < 4:
+                    self.human_bot_input += text
+            return
         if self.field is None or text not in "0123456789":
             return
         value = self.values[self.field] + text

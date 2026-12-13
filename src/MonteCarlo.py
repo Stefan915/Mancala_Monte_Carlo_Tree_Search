@@ -101,7 +101,7 @@ class Simulation:
 
 # 3
 class MonteCarlo:
-    def _init_(self,player):
+    def __init__(self,player):
         self.currentPlayer = player
         self.Board = player.MyBoard
         self.Tree = MonteCarloTree()
