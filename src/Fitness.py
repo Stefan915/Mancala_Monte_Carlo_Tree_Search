@@ -42,17 +42,17 @@ def boardFitness(board:B.Board,player):
         otherHole=13
 
     # cate puncte am
-    score += board.holes[myHole] * 10
+    score += board.holes[myHole] * 16
     # cate puncte am peste inamic
-    score += (board.holes[myHole] - board.holes[otherHole]) * 15
+    score += (board.holes[myHole] - board.holes[otherHole]) * 22.5
     # cate piese am pe partea mea
-    score += myPieces * 2
+    score += myPieces * 4
     # cate piese am pe partea mea fata de inamic
-    score += (myPieces - otherPieces) * 3
+    score += (myPieces - otherPieces) * 0.5
     # oportunitati capturare
-    score += captures * 1.5
+    score += captures * 7.5
     # mutari extra
-    score += extraMoves * 6
+    score += extraMoves * 12.5
     # posibilitati 
     score += extraPosibilities * 2
     return score

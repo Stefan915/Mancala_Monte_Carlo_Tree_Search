@@ -39,10 +39,14 @@ class MyGame(arcade.Window):
             self.Board.pit_positions[12 - col] = (x, 300, 84, 50)
 
         text_color = arcade.color.DARK_BLUE
-        self.pit_labels = {
-            index: arcade.Text("", x, y, text_color, 22, anchor_x="center", anchor_y="center")
-            for index, (x, y, _, _) in self.Board.pit_positions.items()
-        }
+        self.pit_labels = {}
+        for index, (x, y, _, height) in self.Board.pit_positions.items():
+            is_store = index in (6, 13)
+            label_y = y if is_store else y - height / 2 - 20
+            self.pit_labels[index] = arcade.Text(
+                "", x, label_y, text_color, 22 if is_store else 16,
+                anchor_x="center", anchor_y="center"
+            )
 
         self.status_label = arcade.Text("", 500, 50, text_color, 15, anchor_x="center", anchor_y="center")
         self.labels = [
@@ -72,13 +76,10 @@ class MyGame(arcade.Window):
 
         for index, count_label in self.pit_labels.items():
             count = self.Board.holes[index]
+            count_label.text = str(count)
+            count_label.draw()
 
-            if index in (6, 13):
-                count_label.text = str(count)
-                count_label.draw()
-                continue
-
-            if count == 0:
+            if index in (6, 13) or count == 0:
                 continue
 
             x, y, _, _ = self.Board.pit_positions[index]
