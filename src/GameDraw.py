@@ -71,8 +71,26 @@ class MyGame(arcade.Window):
         self.Board.Draw()
 
         for index, count_label in self.pit_labels.items():
-            count_label.text = str(self.Board.holes[index])
-            count_label.draw()
+            count = self.Board.holes[index]
+
+            if index in (6, 13):
+                count_label.text = str(count)
+                count_label.draw()
+                continue
+
+            if count == 0:
+                continue
+
+            x, y, _, _ = self.Board.pit_positions[index]
+
+            rows = (count + 7) // 8
+
+            for i in range(count):
+                row, col = divmod(i, 8)
+                balls_in_row = min(8, count - row * 8)
+                ball_x = x + (col - (balls_in_row - 1) / 2) * 6.5
+                ball_y = y + ((rows - 1) / 2 - row) * 6.5
+                arcade.draw_circle_filled(ball_x, ball_y, 3, arcade.color.DARK_BLUE)
 
         if self.Board.isOver():
             winner, _ = self.Board.getBiggestScore()
